@@ -2,9 +2,7 @@
 # coding=utf-8
 
 import keycloak
-import discovery
-import dataflow
-import cloudinstance
+import api
 import re
 import json
 import sys
@@ -54,7 +52,7 @@ if __name__ == "__main__":
 
     if choice == 'c' or choice == 'C':
         # REQUEST TILES WITH DATA AVAILABLE
-        available_tiles = discovery.get_tiles(auth_header)
+        available_tiles = api.get_tiles(auth_header)
         available_tiles = list(filter(None,re.split('\[|\]|\"|,|\n|\s',available_tiles)))
         print(f"\nYou have data avalaible in the following tiles:")
         print(f"{available_tiles}")
@@ -106,7 +104,7 @@ if __name__ == "__main__":
                         
                 print(f"\nSelected datatype(s): {datatypes}\n")
 
-                mec_id = str(discovery.get_mec_id(auth_header, tile))
+                mec_id = str(api.get_mec_id(auth_header, tile))
 
                 # REQUEST TOPICS TO DATAFLOW API           
                 for datatype in datatypes:

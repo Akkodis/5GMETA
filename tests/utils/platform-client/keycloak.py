@@ -1,7 +1,7 @@
 import requests
 import sys
 
-url = "https://your-mec-fqdn/identity/realms/5gmeta/protocol/openid-connect/token"
+url = "https://cloudplatform.francecentral.cloudapp.azure.com/identity/realms/5gmeta/protocol/openid-connect/token"
 
 def get_auth_token(username, password):
     headers = {
