@@ -1,5 +1,7 @@
 import logging
 
+from py5gmeta.common.validation import sanitize_ksql_identifier, escape_ksql_literal
+
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
 
@@ -19,17 +21,21 @@ def exists_stream(client, stream_name):
     return stream_name.upper()  in list_streams(client)
 
 def drop_stream(client, stream_name):
-    client.ksql('drop stream ' + stream_name)
+    client.ksql('drop stream ' + sanitize_ksql_identifier(stream_name))
 
 def create_stream_from_topic(client, stream_name, topic_name):
+    stream_name = sanitize_ksql_identifier(stream_name)
+    topic_name = sanitize_ksql_identifier(topic_name)
     if not exists_stream(client, stream_name):
         create_stream = "CREATE STREAM " + stream_name + " WITH ( KAFKA_TOPIC='" + topic_name + "', VALUE_FORMAT='AVRO' );"
-        print(create_stream)
+        logger.info(create_stream)
         client.ksql( create_stream )
         return True
     return False
 
 def get_connector(name, username_activemq, password_activemq, activemq_url, datatype):
+    name = sanitize_ksql_identifier(name)
+    datatype = sanitize_ksql_identifier(datatype)
 
     create_connector = "CREATE SOURCE CONNECTOR `" + name + "` WITH (\n" \
                 "'connector.class'= 'org.apache.kafka.connect.file.FileStreamSourceConnector',\n" \
@@ -37,10 +43,10 @@ def get_connector(name, username_activemq, password_activemq, activemq_url, data
                 "'tasks.max'= '1',\n" \
                 "'topic' = 'cits', \n" \
                 "'connect.jms.queues'= 'jms-queue',\n" \
-                "'connect.jms.password'= '" + password_activemq + "',\n" \
+                "'connect.jms.password'= '" + escape_ksql_literal(password_activemq) + "',\n" \
                 "'connect.progress.enabled'= 'true',\n" \
-                "'connect.jms.username'= '" + username_activemq + "', \n" \
-                "'connect.jms.url'= '" + activemq_url + "',\n" \
+                "'connect.jms.username'= '" + escape_ksql_literal(username_activemq) + "', \n" \
+                "'connect.jms.url'= '" + escape_ksql_literal(activemq_url) + "',\n" \
                 "'connect.jms.kcql'= 'INSERT INTO " + datatype + " SELECT * FROM " + datatype + " WITHTYPE TOPIC ',\n" \
                 "'connect.jms.connection.factory'= 'ConnectionFactory',\n" \
                 "'name'= '" + name + "'\n" \
@@ -64,15 +70,18 @@ def create_sink_messages_connector( client, source_topic, dest_topic, name, acti
     :param schema_reqistry_url:
     :return:
     """
+    name = sanitize_ksql_identifier(name)
+    source_topic = sanitize_ksql_identifier(source_topic)
+    dest_topic = sanitize_ksql_identifier(dest_topic)
     create_connector = "CREATE SINK CONNECTOR `" + name + "` WITH (\n" \
                 "'connector.class'= 'org.apache.kafka.connect.file.FileStreamSourceConnector',\n" \
                 "'connect.jms.initial.context.factory'= 'org.apache.activemq.jndi.ActiveMQInitialContextFactory',\n" \
                 "'tasks.max'= '1',\n" \
                 "'topic'= '"+source_topic+"',\n" \
-                "'connect.jms.password'= '" + amqp_password + "',\n" \
+                "'connect.jms.password'= '" + escape_ksql_literal(amqp_password) + "',\n" \
                 "'connect.progress.enabled'= 'true',\n" \
-                "'connect.jms.username'= '" + amqp_user + "', \n" \
-                "'connect.jms.url'= '" + activemq_url + "',\n" \
+                "'connect.jms.username'= '" + escape_ksql_literal(amqp_user) + "', \n" \
+                "'connect.jms.url'= '" + escape_ksql_literal(activemq_url) + "',\n" \
                 "'connect.jms.kcql'= 'INSERT INTO " + dest_topic + " SELECT * FROM " + source_topic + " WITHTYPE TOPIC WITHFORMAT JSON',\n" \
                 "'connect.jms.connection.factory'= 'ConnectionFactory',\n" \
                 "'name'= '" + name + "'\n" \
@@ -95,22 +104,28 @@ def query_stream_to_topic( client, datatype_stream, dest_stream="topic_filtered"
     :param tile_filter:
     :return:
     """
+    datatype_stream = sanitize_ksql_identifier(datatype_stream)
+    dest_stream = sanitize_ksql_identifier(dest_stream)
     if not exists_stream(client, datatype_stream):
-        print("ERROR: Source stream not exists - " + datatype_stream)
+        logger.error("Source stream not exists - %s", datatype_stream)
         return False
     else:
         drop_stream(client,  dest_stream)
     
-    statement_filter = "CREATE STREAM " + dest_stream + " AS SELECT * FROM" + datatype_stream + " "
+    statement_filter = "CREATE STREAM " + dest_stream + " AS SELECT * FROM " + datatype_stream + " "
     if sender_id=="" and tile_filter=="":
         # no filter on the datatype
         statement_filter += ";"
     else:
         statement_filter += "WHERE "
         if sender_id!="":
-            statement_filter += "`PROPERTIES`['sender_id']='" + sender_id + " "
+            statement_filter += "`PROPERTIES`['sender_id']='" + escape_ksql_literal(sender_id) + "' "
         if tile_filter!="":
-            statement_filter += "AND `PROPERTIES`['tile'] LIKE '" + tile_filter + "';" 
+            if sender_id!="":
+                statement_filter += "AND "
+            statement_filter += "`PROPERTIES`['tile'] LIKE '" + escape_ksql_literal(tile_filter) + "';"
+        else:
+            statement_filter += ";"
     # Execute the statement as requested
-    print(statement_filter)
+    logger.info(statement_filter)
     client.ksql(statement_filter)

@@ -1,27 +1,29 @@
 import unittest
 import requests
+import envconfig
 from py5gmeta.common import api, identity, message
 
 
+@envconfig.requires_platform_credentials
 class APITestCase(unittest.TestCase):
 
     def setUp(self):
         self.mec_id= 4
         self.service="1"
-        self.url = "https://cloudplatform.francecentral.cloudapp.azure.com/"
-        self.api_end_point ="https://cloudplatform.francecentral.cloudapp.azure.com/api/v1"
-        self.identity_url = "https://cloudplatform.francecentral.cloudapp.azure.com/identity/"
+        self.url = envconfig.PLATFORM_URL + "/"
+        self.api_end_point = envconfig.API_ENDPOINT
+        self.identity_url = envconfig.IDENTITY_URL
         self.headers = {'Accept' :'application/json', 'Content-Type' : 'application/json'}
-        self.username = "testuser-2025"
-        self.password = "***REMOVED***"
-        self.realm_name = "5gmeta"
-        self.client_id = "5gmeta_login"
-        self.client_secret = "***REMOVED***"
+        self.username = envconfig.USERNAME
+        self.password = envconfig.PASSWORD
+        self.realm_name = envconfig.REALM_NAME
+        self.client_id = envconfig.CLIENT_ID
+        self.client_secret = envconfig.CLIENT_SECRET
         self.auth_headers = identity.get_header_with_token(self.identity_url, self.realm_name, self.client_id, self.client_secret,  self.username, self.password)
         self.service_id = "1"
         self.data =  {
                        "description":"API to manage the SLAs and reservations in a 5GMETA MEC Server.",
-                        "host":"cloudplatform.francecentral.cloudapp.azure.com",
+                        "host": envconfig.PLATFORM_URL.split("//")[-1],
                         "port":1000,
                          "props":"{}",
                          "service_name":"slaedge-api"

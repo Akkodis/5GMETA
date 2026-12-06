@@ -1,7 +1,16 @@
 *.kate-swp
 *.swp
 *.idea
+.idea/
 */__pycache__/
+
+# VM / infra state and credentials — never commit
+.vagrant/
+*.tfstate
+*.tfstate.*
+.terraform/
+*.pem
+*.key
 
 tests/examples/tutorials-venv/
 
