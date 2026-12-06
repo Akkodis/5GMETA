@@ -1,331 +1,325 @@
-# The 5GMETA Plateform
+# The 5GMETA Platform
 
 ![5GMETA logo.](./5GMETA_logo.png)
 
-## Table of Content
+An open, data-centric IoT messaging platform for **Connected, Cooperative and Automated Mobility (CCAM)**. 5GMETA acts as a broker between data producers (vehicles, road-side units, sensors) and data consumers (third-party applications and services), adding data management, monetization and cybersecurity functions on top of live data delivery.
+
+> This repository is the maintained successor of the H2020 5GMETA open-source platform. The original project is available at <https://github.com/5gmeta/5gmeta>.
+
+## Table of contents
 
 1. [Introduction](#introduction)
-    1.  [Overview](#overview)
-    2.  [User Profiles](#user-profiles)
-    3.  [Platform instantiation of Low Latency Data services](#low-latecies)
-2. [Architecture](#architecture)
-    1. [Cloud Platform](#cloud-platform)
-    2. [MEC Platform](#mec-platform)
-    3. [Sensors and Devices](#sensors-and-devices)
-    4. [Third Parties](#third-parties)
-3. [Deployment of the  5GMETA Platform](#deployment)
-    1. [Cloud Platform](#cloud-dep)
-    2. [MEC Platform](#mec-dep)
-    3. [Sensors and Devices](#sd-dep)
-4. [AKKODIS' new 5GMETA Platform Demonstrator](#akkodis-demo)
-    1. [Cloud Platform](#cloud-test)
-    2. [MEC Platform](#mec-test)
-5. [Governance]()
-6. [Credits](#credits)
-7. [Conclusions and Roadmap](#conclusion)
-8. [Cite this work](#citethiswork)
-9. [Where to go from here]()
-   1. [Fundamental Concepts](./docs/concepts/README.md)
-   2. [Platform Monitoring](./docs/metering/README.md)
-   3. [Tutorials](./docs/tutorials/README.md)
-   4. [Third parties](./third-parties//README.md)
-   5. [Tests](./tests/README.md)
+   1. [Overview](#overview)
+   2. [User profiles](#user-profiles)
+   3. [Low-latency data services](#low-latency)
+2. [Terminology](#terminology)
+3. [Architecture](#architecture)
+   1. [Cloud Platform](#cloud-platform)
+   2. [MEC Platform](#mec-platform)
+   3. [Sensors and Devices](#sensors-and-devices)
+   4. [Third parties](#third-parties)
+4. [Repository layout](#repository-layout)
+5. [Quick start](#quick-start)
+   1. [Install py5gmeta](#install-py5gmeta)
+   2. [Run an example](#run-an-example)
+   3. [Run the tests](#run-the-tests)
+6. [Deployment](#deployment)
+7. [Security and credentials](#security-and-credentials)
+8. [AKKODIS demonstrator](#akkodis-demo)
+9. [Governance and contributing](#governance)
+10. [Credits](#credits)
+11. [License](#license)
+12. [Cite this work](#cite-this-work)
+13. [Where to go from here](#where-to-go-from-here)
 
 ## Introduction <a name="introduction"></a>
 
-This project is a new version of the 5GMETA open source platform published at the end of the H2020 5GMETA project. The original project is available here: https://github.com/5gmeta/5gmeta
+### Overview <a name="overview"></a>
 
-The [5GMETA](https://cordis.europa.eu/project/id/957360) Platform is an open data-centric Internet of Things (IoT) messaging platform for [Connected and Automated Mobility (CAM)](https://digital-strategy.ec.europa.eu/en/policies/connected-and-automated-mobility) applications and service providers. The [5GMETA](https://cordis.europa.eu/project/id/957360) Platform creates a CCAM data monetization ecosystem that allows different stakeholders along the data value chain to exploit data in a more effective and profitable way.
+The [5GMETA](https://cordis.europa.eu/project/id/957360) Platform is an open, data-centric Internet of Things (IoT) messaging platform for [Connected and Automated Mobility (CAM)](https://digital-strategy.ec.europa.eu/en/policies/connected-and-automated-mobility) applications and service providers. It creates a CCAM data-monetization ecosystem that lets different stakeholders along the data value chain exploit data more effectively and profitably.
 
-A fundamental principle supported by the [5GMETA](https://cordis.europa.eu/project/id/957360) Platform is that of achieving a total decoupling between Data Producers and Data Consumers. This means that Data Producers do not need to be directly connected to Data Consumers. The [5GMETA](https://cordis.europa.eu/project/id/957360) Platform acts as a broker between Data Producers (vehicles or RSUs) and Data consumers (third-party applications or services). However, the 5GMETA Platform is not a simple publish-subscribe broker, and it includes functions for data management, [data monetization](https://zenodo.org/records/13771538) and cybersecurity as well as providing data access mechanisms. The [5GMETA](https://cordis.europa.eu/project/id/957360) platform provides secure end-to-end data management services such as data anonymization, encryption, packaging/formatting, computing and sharing mechanisms.
-In contrast with a Data Lake, the 5GMETA Platform provides live data delivery. The users of the [5GMETA](https://cordis.europa.eu/project/id/957360) Platform receive the data from the subscribed dataflows in a continuous manner with no storage service within the 5GMETA Platform rather than the required memory buffering.
+A fundamental principle of the platform is **total decoupling between data producers and data consumers**: producers do not need to be directly connected to consumers. 5GMETA brokers between data producers (vehicles or RSUs) and data consumers (third-party applications or services). It is not a simple publish–subscribe broker — it also provides data management, [data monetization](https://zenodo.org/records/13771538), cybersecurity and data-access mechanisms, including anonymization, encryption, packaging/formatting, computing and sharing.
 
-The 5GMETA open platform aims to leverage car-captured data to stimulate, facilitate and feed innovative products and service. This platform intends to catalyse data and provide OEMs, SMEs and high-tech start-ups with them in order to feed their innovative services and ideas and, ultimately, generate revenues.
+In contrast with a data lake, 5GMETA provides **live data delivery**: consumers receive data from their subscribed dataflows continuously, with no storage service inside the platform beyond the memory buffering required for streaming.
 
-It is designed to operate as a common infrastructure for implementing data pipelines for heterogeneous [Connected, Cooperative and Automated Mobility (CCAM)](https://transport.ec.europa.eu/transport-themes/smart-mobility/cooperative-connected-and-automated-mobility-ccam_en) applications.
+The platform is designed to operate as a common infrastructure for implementing data pipelines for heterogeneous [CCAM](https://transport.ec.europa.eu/transport-themes/smart-mobility/cooperative-connected-and-automated-mobility-ccam_en) applications, leveraging car-captured data to feed innovative products and services for OEMs, SMEs and high-tech start-ups.
 
-<p align="center">
+![Platform overview](./docs/images/platform_high_level.jpg)
 
-<figure>
-<img src="./docs/images/platform_high_level.jpg" />
+![Architecture of the 5GMETA Platform](./docs/images/5GMETA_platform_elements.png)
 
-<figcaption>Platform Overview</figcaption>
-</figure>
-</p>
+### User profiles <a name="user-profiles"></a>
 
-[5GMETA](https://cordis.europa.eu/project/id/957360) Plateform is an interactive platform that functions as a broker between data producers (such as vehicles or road sensors) and data consumers (such as app providers). With the [5GMETA](https://cordis.europa.eu/project/id/957360) Platform, data consumers can subscribe to specific data flows and decide how to use and deploy them: process them, store them or discard them. The [5GMETA](https://cordis.europa.eu/project/id/957360) Platform allows data to be decoupled from their producers, thus eliminating the necessity of creating direct links between producers and consumers. Nevertheless, the [5GMETA](https://cordis.europa.eu/project/id/957360) Platform does not only act as a broker, but it also includes functions that address data management, data monetization and cybersecurity.
+Three main profiles interact with the platform:
 
+- **CCAM services and applications developers** — consume dataflows and build applications.
+- **Sensors and Devices providers** — register and publish dataflows.
+- **Infrastructure providers** — operate Cloud and MEC infrastructure.
 
-<figure>
-<img src="./docs/images/5GMETA_platform_elements.png" />
+![User profiles overview](./docs/images/5gmeta_actors.png)
 
-<figcaption>Architecture of the 5GMETA Platform</figcaption>
-</figure>
-</p>
+### Low-latency data services <a name="low-latency"></a>
 
+Third parties can request the deployment of a CCAM application on a [MEC](https://www.etsi.org/technologies/multi-access-edge-computing) server of the 5GMETA platform. Direct access to the 5G network of data producers enables swift information retrieval and significantly reduced latency, while the MEC offers optimized edge computing for scalability, reliability and resource utilization.
 
-### [5GMETA](https://cordis.europa.eu/project/id/957360) Platform User profiles definition <a name="user-profiles"></a>
+To protect the integrity of the MEC, deployment follows a strict procedure:
 
-Three main profiles have been identified to interact with the data platform and are the following:
+1. **Contact the 5GMETA Operator** — the third party provides the artifacts, including a [Helm chart](https://helm.sh/docs/topics/charts/) and a [VNF descriptor](https://osm.etsi.org/gitlab/vnf-onboarding/osm-packages).
+2. **Quarantine** — the operator deploys the application in a dedicated test environment.
+3. **Behaviour testing** — the operator validates correct behaviour, proper use of MEC resources and correct access to 5GMETA data.
+4. **Deployment in the MEC** — once the tests pass, the third party can deploy on demand using the same procedure used for the MEC pipeline modules.
 
-- CCAM services and applications developers
-- Sensors and Devices providers
-- Infrastructure providers
-
-Figure below illustrates the main relation of these different categories with the [5GMETA](https://cordis.europa.eu/project/id/957360) Platform and the principal stakeholders for each of these three profiles.
-
-<p align="center">
-<figure>
-<img src="./docs/images/5gmeta_actors.png" />
-
-<figurecaption>User profiles overview</figurecaption>
-</figure>
-</p>
-
-### Platform instantiation of Low Latency Data services <a name="low-latencies"></a>
-
-Third Parties utilizing the [5GMETA](https://cordis.europa.eu/project/id/957360) Platform can request the deployment of a CCAM application in a [MEC](https://www.etsi.org/technologies/multi-access-edge-computing) server of the [5GMETA](https://cordis.europa.eu/project/id/957360) platform. By leveraging the direct access to the 5G network of data producers, these deployments enable swift information retrieval, significantly reducing latency. Additionally, the [MEC](https://www.etsi.org/technologies/multi-access-edge-computing) offers optimized edge computing capabilities, enhancing scalability, reliability, and resource utilization.
-
-To ensure the security and integrity of the [MEC](https://www.etsi.org/technologies/multi-access-edge-computing), a stringent deployment procedure is followed. The procedure for this deployment works as follows:
-
-1. Contacting the [5GMETA](https://cordis.europa.eu/project/id/957360) Operator: the Third Party provides essential artifacts, including the [Helm chart](https://helm.sh/docs/topics/charts/) and the [VNF (Virtual Network Function) descriptor](https://osm.etsi.org/gitlab/vnf-onboarding/osm-packages), to the [5GMETA](https://cordis.europa.eu/project/id/957360) Operator.
-2. Quarantine Procedure: the [5GMETA](https://cordis.europa.eu/project/id/957360) Operator deploys the application in a dedicated test environment.
-3. Testing Application Behaviour: during this phase,  the [5GMETA](https://cordis.europa.eu/project/id/957360) Operator conducts comprehensive testing to validate the application correct behaviour. These tests verify the proper utilization of the MEC resources and the correct access to the [5GMETA](https://cordis.europa.eu/project/id/957360) data.
-4. Deployment in the MEC environment: once the application passes the tests, it can be deployed on demand by the Third Party, using the same technical procedure used to deploy the modules of the MEC pipelines.
-
-
-<p align="center">
-<figure>
-<img src="./docs/images/low-latency-service-deployment.png" />
-
-<figurecaption> Procedure to instantiate a Low Latency Data service</figurecaption>
-</figure>
-</p>
-
+![Procedure to instantiate a low-latency data service](./docs/images/low-latency-service-deployment.png)
 
 ## Terminology <a name="terminology"></a>
 
-### Tiles
+- **Geographic data tile** — a way of organizing and distributing large geographic datasets. Each tile represents a specific geographic area, organized into a regular grid. Dividing data into tiles lets users selectively download only the tiles they need. See [Datasets available within tiles](./datasets/README.md).
+- **Datatype** — a type of data that Sensors & Devices share and that a MEC pipeline accepts and handles. Supported datatypes include:
+  - [ETSI C-ITS](https://www.etsi.org/technologies/automotive-intelligent-transport) messages (CAM, DENM, etc.) converted to JSON.
+  - Images in JPG format.
+  - Video streams in H.264 (x264 implementation).
+- **Dataflow** — a unique flow/stream of produced data shared by a Sensor & Device through a pipeline in a MEC.
+- **Pipeline** — a group of modules (containers) running in a MEC to handle a specific datatype. Each module subscribes to a queue/topic, processes the data and generates output into a new queue/topic in the MEC's message broker. Modules are publish–subscribe applications.
+- **Instance type** — a configuration of computing resources offered to users:
 
-**Geographic Data Tiles** are a way of organizing and distributing large datasets of geographic information, such as satellite imagery or digital maps. **Each tile represents a specific geographic area**, and the data within each tile is typically organized into a regular grid or matrix. By dividing data into tiles, it becomes easier to manage and distribute large datasets, as users can selectively download only the tiles they need.
+  | Type       | CPUs | Memory | GPU |
+  |------------|------|--------|-----|
+  | `small`    | 2    | 2 GB   | no  |
+  | `medium`   | 4    | 4 GB   | no  |
+  | `large`    | 8    | 8 GB   | no  |
+  | `advanced` | 8    | 8 GB   | yes |
 
-In this consuming guide file, we provide information about the geographic areas covered by our dataset tiles [Datasets available within tiles](./datasets/README.md) , along with instructions on how to access and use the data. By using tiles to organize and distribute our data, we aim to make it more accessible and easier to use for a wide range of applications.
+  Instance types are identified by a unique `type_id` and a human-readable `type_name`.
+- **Third party** — an application/service outside the 5GMETA Platform that consumes 5GMETA data and may push events back to the platform (e.g. a CCAM application).
 
-### Datatypes
+![Example of C-ITS datatype](./docs/images/cits-example.png)
 
-A **Datatype** is a type of data that the S&D share and a Pipeline in a MEC accept and handle. 5GMETA Platform provide wide range of **Datatypes** :
-
--  **[ETSI Cooperative Intelligent Transport Systems (C-ITS)](https://www.etsi.org/technologies/automotive-intelligent-transport)  messages (CAM, DENM, etc.)** converted in JSON.
-
-<p align="center">
-<img src="./docs/images/cits-example.png" />
-
-Example of C-ITS datatype
-</p>
-
-
-- **Images** in **JPG** Format
-
-<p align="center">
-<img src="./docs/images/image-sample-vicomtech-donostia.jpg" />
-
-Example of Image datatype
-</p>
-
--  ***Video Streams*** in **H.264** video standard Format (x264 implementation)
-
-
-### Dataflow
-
-A Dataflow is a unique flow/stream of produced data that is shared by a S&D through a Pipeline in a MEC.
-
-### Pipeline
-
-A **Pipeline** is a group of modules (containers) running in a MEC to handle a specific data-type. Each module can process the data received subscribing a queue/topic and generate output data in a new queue/topic into the MEC’s message broker.
-A module is a container running in a MEC that hande a specific data-type or group of data-type (e.g. C-ITS messages). Modules should be Pub/Sub application.
-
-### InstanceTypes
-
-5GMETA Platform offers a range of computing resources for users to choose from which are regrouped in **Instance Types**:
-Instance types refer to different configurations of computing resources that are available for users to choose from when setting up their virtual machines or cloud computing instances. In this example, we have four different instance types with varying amounts of CPU, GPU, and memory resources:
-  1. "***small***" instance type: This instance type has 2 CPUs, 2GB of memory, and no GPU.
-  2. "***medium***" instance type: This instance type has 4 CPUs, 4GB of memory, and no GPU.
-  3. "***large***" instance type: This instance type has 8 CPUs, 8GB of memory, and no GPU.
-  4. "***advanced***" instance type: This instance type has 8 CPUs, 8GB of memory, and a GPU.
-
-The instance types are identified by unique type IDs (type_id) and human-readable names (type_name) to make it easier for users to select the type of instance that best suits their needs.
-
-<p align="center">
-<img src="./docs/images/instancetypes.png" />
-
-Example of Instance types
-</p>
-
-
-### 3rd-parties
-
-A **Third Party application** is an application/service lying outside the 5GMETA Platform, which act as a Third Party, consuming 5GMETA Data, and potentially pushing events to the 5GMETA platform (e.g. a CCAM application).
+![Example of instance types](./docs/images/instancetypes.png)
 
 ## Architecture <a name="architecture"></a>
 
-The [5GMETA](https://cordis.europa.eu/project/id/957360) platform has 3 main components: Cloud, MEC and Sensors&Devices.
+The platform has three main components — **Cloud**, **MEC** and **Sensors & Devices** — plus the third-party applications that consume its data.
 
-### Overview of the 5GMETA Platform components  <a name="overview"></a>
-<!-- table with components, link and one sentence describing component -->
+| Component | Modules | Description |
+|-----------|---------|-------------|
+| [Cloud Platform](https://github.com/Akkodis/cloud-platform) | [API server](https://github.com/Akkodis/cloud-platform/tree/main/src/apiserver) | Main API used by MECs to access Cloud services; merges cloudinstance-ap, dataflow-api, license-api and discovery-api. |
+| | [Apache APISIX](https://apisix.apache.org/) | API gateway for the Cloud Platform. |
+| | [Keycloak](https://www.keycloak.org/) | Identity and access management (Keycloak Kubernetes Operator, PostgreSQL backend). |
+| | [Dashboard](https://github.com/Akkodis/dashboard) | Graphical interface for data consumers. |
+| | [5GMETA Kafka](https://github.com/Akkodis/cloud-platform/blob/main/deploy/helm/cloud-platform-chart/charts/confluentic-apachekafka-chart/README.adoc) | Maintained fork of Confluent Kafka for C-ITS data exchange. |
+| | [MariaDB](https://mariadb.org/) | DBMS for dataflows and discovery. |
+| [MEC Platform](https://github.com/Akkodis/mec-platform) | [Apache ActiveMQ](https://activemq.apache.org/) | Message broker deployed in the MEC. |
+| | [API server](https://github.com/Akkodis/mec-platform/tree/main/src/apiserver) | Main MEC API; merges edgeinstance-api and registration-api. |
+| | [video-stream-broker](https://github.com/Akkodis/mec-platform/tree/main/src/video-broker) | WebRTC-based proxy interfacing with APISIX for video streams on the MEC. |
+| | [Apache APISIX](https://apisix.apache.org/) | API gateway for the MEC Platform. |
+| [Sensors and Devices](https://github.com/Akkodis/sensors-and-devices) | | Vagrant files and Python code to simulate/test a vehicle. |
 
-This section presents the repositories of the main modules of the [5GMETA](https://cordis.europa.eu/project/id/957360) Platform orgasined by platform components: Cloud, MEC and Sensors and Devices.
+### Cloud Platform <a name="cloud-platform"></a>
 
-| Platform Component      | Modules                                                                                                                                                                               | Description                                                                                                                                                                                              |
-|-------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [Cloud Platform](https://github.com/Akkodis/cloud-platform)      | [An  API server](https://github.com/Akkodis/cloud-platform/tree/main/src/apiserver)                                                          | This is the main API used by different MECs to access the Cloud Platform services. This new API server results from the merge of cloudinstance-ap, dataflow-api, license-api and discovery-api.          |
-|                         |                                          [Apache Apisix](https://apisix.apache.org/)                                                                                                  | Apisix is used as the API gateway for the Cloud Platform.                                                                                                                                                |
-|                         | [Keycloak](https://www.keycloak.org/)                                                                                                                                                 | Identity and Access Management by Keycloak using the keycloak Kubernetes Operator. PostgreSQL is used a the database vendor.                                                                             |
-|                         | [Dashboard](https://github.com/Akkodis/dashboard)                                                                                                                                     | The  dashboard provides a graphical interface to the data consumers allowing them to benefit from the 5GMETA platform features that are otherwise only accessible using API requests.                    |
-|                         | [5GMETA Kafka](https://github.com/Akkodis/cloud-platform/blob/main/deploy/helm/cloud-platform-chart/charts/confluentic-apachekafka-chart/README.adoc)                                 | A modified and maintained version of Confluentinc Kafka for C-ITS ata exchange.                                                                                                                          |
-|                         | [MariaDB](https://mariadb.org/)                                                                                                                                                       | MariaDB as a DBMS for the dataflows and discovery.                                                                                                                                                       |
-| [MEC Platform](https://github.com/Akkodis/mec-platform)        | [Apache ActiveMQ](https://activemq.apache.org/)                                                                                                | ActiveMQ message broker to be deployed in the MEC.                                                                                                                                                       |
-|                         | [An API server](https://github.com/Akkodis/mec-platform/tree/main/src/apiserver)                                                                                                      | This is the main API of the MEC Platform which is based on the merge of edgeinstance-api, registration-api.                                                                                              |
-|                         | [video-stream-broker](https://github.com/Akkodis/mec-platform/tree/main/src/video-broker)                                                                                             | A WebRTC based proxy that interfaces with Apache Apisix for video stream on the MEC Platform.                                                                                                            |
-|                         |                                          [Apache Apisix](https://apisix.apache.org/)                                                                                                  | Apisix is used as the API gateway for the MEC Platform.                                                                                                                                                  |
-| [Sensors and Devices](https://github.com/Akkodis/sensors-and-devices/blob/main/README.md) |                                                                                                                     | Contains a set of Vagrant files and Python codes to test a vehicle.                                                                                                                                      |
+The Cloud Platform is deployable in any Kubernetes cluster.
 
+![Illustration of the Cloud Platform](./docs/images/Cloud%20Platform.png)
 
-### CLOUD Platform  <a name="cloud-platform"></a>
+#### py5gmeta for CCAM application development
 
-[5GMETA](https://cordis.europa.eu/project/id/957360) Cloud platform is deployable in any Kubernetes cluster.  A deployment is illustrated by the next figure which also shows the modules that form this Cloud Platform.
+The platform provides a Python library, [py5gmeta](./src/py5gmeta), to facilitate CCAM application development and interaction with the platform. After the necessary operations, the platform returns the credentials and Kafka topic needed to start consuming data and building an application on top of 5GMETA.
 
-<p align="center">
-<img src="./docs/images/Cloud%20Platform.png" />
-
-Illustration of the Cloud Platform
-</p>
-
-### py5gmeta for CCAM application development
-
-The [5GMETA](https://cordis.europa.eu/project/id/957360) platform provides a Python library called [py5gmeta](https://github.com/Akkodis/5GMETA/tree/main/src/py5gmeta) to facilitate CCAM applications development and interraction with the platforms.
-
-After all the necessary operations have been performed, the [5GMETA](https://cordis.europa.eu/project/id/957360) platform processes the request and provides the credentials needed to connect to the platform and Kafka topic to start consuming and building their application on top of [5GMETA](https://cordis.europa.eu/project/id/957360).
-
-<p align="center">
-<img src="./docs/images/api_CAM_applications.png" />
-
-5GMETA Platform APIs to Sensors and Devices developers
-</p>
+![5GMETA Platform APIs for CCAM applications](./docs/images/api_CAM_applications.png)
 
 ### MEC Platform <a name="mec-platform"></a>
 
-The architecture of the MEC Platform and its modules  are illustrated  by the figure below.
-
-<p align="center">
-<img src="./docs/images/MEC%20Platform.png" />
-
-MEC Platform
-</p>
-
+![MEC Platform](./docs/images/MEC%20Platform.png)
 
 ### Sensors and Devices <a name="sensors-and-devices"></a>
 
-The 5GMETA platform exposes a set of APIs for Sensor&Devices developers to register and manage data flows to start sending Data to the platform, these building blocks include Discovery and Registration as described below. A unique [API Server](https://github.com/Akkodis/cloud-platform/tree/main/src/apiserver) and [py5gmeta](https://github.com/Akkodis/5GMETA/tree/main/src/py5gmeta) allow:
-- The building block allows Sensors and Devices developers to discover available MECs and their locations based on their geographical location and tile coverage to be forwarded to the nearest MEC to register your dataflow.
-- This building block allows developers to register a data flow by providing metadata related to the data flow. The output of this method is a JSON containing the ID of the generated data flow, the topic where to publish, and a Boolean indicating whether there is a consumer listening for that type of data.
+The platform exposes APIs for Sensors & Devices developers to register and manage dataflows. A single [API server](https://github.com/Akkodis/cloud-platform/tree/main/src/apiserver) and [py5gmeta](./src/py5gmeta) allow developers to:
 
-Once a consumer connects to the data registered, the 5GMETA platform will update the Boolean value in order to start producing data to the connected parties. This will trigger a keepalive mechanism to determine which data flows are still active. The output of this method is the same information retrieved at the registration, including the ID of the data flow and its metadata.
+- **Discover** available MECs and their locations based on geographical location and tile coverage, to forward data to the nearest MEC.
+- **Register** a dataflow by providing its metadata. The response is a JSON containing the generated dataflow ID, the topic to publish to, and a Boolean indicating whether a consumer is listening for that datatype.
 
-<p align="center">
-<img src="./docs/images/api_sensors_devices.png" />
+Once a consumer connects, the platform updates the Boolean so data starts flowing to the connected parties, and a keep-alive mechanism determines which dataflows are still active.
 
-5GMETA Platform APIs to Sensors and Devices developers
-</p>
+![5GMETA Platform APIs for Sensors and Devices developers](./docs/images/api_sensors_devices.png)
 
+Supported sensor datatypes: C-ITS messages in JSON, images, and video streaming.
 
-5GMETA platform supports three types of data provided by sensors and devices: cits messages in JSON, images and video streaming.
+### Third parties <a name="third-parties"></a>
 
-### Third Parties <a name="third-parties"></a>
+See [5GMETA Platform interactions with third parties](./third-parties/README.md).
 
-c.f [5GMETA Platform interactions with 3rd-parties](third-parties/README.md)
+## Repository layout <a name="repository-layout"></a>
+
+This is a monorepo that aggregates the platform components as **git submodules**, plus the shared Python library, documentation, datasets and examples.
+
+```
+5gmeta/
+├── src/py5gmeta/          # Python client library (common, kafka, activemq)
+├── examples/              # Runnable example client + Dockerfile
+├── tests/                 # Unit and live integration tests (see Run the tests)
+├── datasets/              # Sample C-ITS JSON, images and registration payloads
+├── docs/                  # Concepts, tutorials, metering and testing guides
+├── cloud-platform/        # submodule: Cloud Platform (API server, Helm, Terraform)
+├── mec-platform/          # submodule: MEC Platform (API server, video broker, Helm)
+├── sensors-and-devices/   # submodule: vehicle simulation / data producers
+├── third-parties/         # submodule: third-party facing documentation
+├── CHANGELOG/             # Release notes
+└── pyproject.toml         # py5gmeta packaging metadata
+```
+
+Clone with all submodules:
+
+```bash
+git clone --recursive https://github.com/Akkodis/5GMETA.git
+# or, if already cloned:
+git submodule update --init --recursive
+```
+
+> The submodules use SSH URLs in `.gitmodules`. If you do not have SSH keys configured for GitHub, switch them to HTTPS:
+> `git config --global url."https://github.com/".insteadOf "git@github.com:"`
+
+## Quick start <a name="quick-start"></a>
+
+### Install py5gmeta <a name="install-py5gmeta"></a>
+
+Requirements: **Python 3.11+** and `pip`. The video/GStreamer features additionally need PyGObject and GStreamer installed on the host.
+
+```bash
+# from the repository root
+python -m pip install .
+
+# editable install for development
+python -m pip install -e .
+
+# optional GStreamer/PyGObject extras (video features)
+python -m pip install ".[gi]"
+```
+
+### Run an example <a name="run-an-example"></a>
+
+[`examples/5gmeta_platform.py`](./examples/5gmeta_platform.py) is an interactive client that authenticates via Keycloak, lists available tiles/datatypes and requests Kafka topics. Configuration is read from the environment (never hardcode credentials):
+
+```bash
+export PY5GMETA_PLATFORM_URL="https://cloudplatform.francecentral.cloudapp.azure.com"
+export PY5GMETA_USERNAME="your-user"
+export PY5GMETA_PASSWORD="your-password"
+export PY5GMETA_CLIENT_ID="5gmeta_login"
+export PY5GMETA_CLIENT_SECRET="your-client-secret"
+python examples/5gmeta_platform.py
+```
+
+See the [tutorials](./docs/tutorials/README.md) for producing events, receiving events and video-stream examples.
+
+### Run the tests <a name="run-the-tests"></a>
+
+Tests live in [`tests/`](./tests). Offline unit tests run without any platform access. The **live integration tests** (API, AMQP, Kafka, identity) are skipped automatically unless credentials are provided via `PY5GMETA_*` environment variables — see `tests/envconfig.py` for the full list.
+
+```bash
+# run the test suite (live integration tests skip without credentials)
+python -m unittest discover -s tests -p '*test.py'
+
+# to enable the live integration tests, export credentials first:
+export PY5GMETA_USERNAME="your-user"
+export PY5GMETA_PASSWORD="your-password"
+export PY5GMETA_CLIENT_SECRET="your-client-secret"
+python -m unittest discover -s tests -p '*test.py'
+```
+
+Testing of the full platform deployment is described in [docs/testing/README.md](./docs/testing/README.md).
 
 ## Deployment <a name="deployment"></a>
 
-### Cloud Platform <a name="cloud-dep"></a>
+Each component is deployed independently. Before deploying, review the Helm chart values — **credentials are required at install time and are never committed** (see [Security and credentials](#security-and-credentials)).
 
-Before deploying the Cloud Platform, modify its Helm chart values especially. For more details on the deployment of the Cloud Platform see: [README](https://github.com/Akkodis/cloud-platform/blob/main/README.md)
+- **Cloud Platform** — modify the Helm chart values, then follow the [Cloud Platform README](https://github.com/Akkodis/cloud-platform/blob/main/README.md).
+- **MEC Platform** — follow the [MEC Platform README](https://github.com/Akkodis/mec-platform/blob/main/README.md).
+- **Sensors and Devices** — follow the [Sensors and Devices README](https://github.com/Akkodis/sensors-and-devices/blob/main/README.md).
 
-### MEC Platform <a name="mec-dep"></a>
+## Security and credentials <a name="security-and-credentials"></a>
 
-For more details on the deployment of the MEC Platform see: [README](https://github.com/Akkodis/mec-platform/blob/main/README.md)
+- **Never commit secrets.** Credentials are supplied through environment variables (library, examples, tests) and install-time Helm values / Kubernetes Secrets (platform charts). Committed password defaults have been removed; charts fail fast when required credentials are missing.
+- The client library and tests read configuration from `PY5GMETA_*` environment variables.
+- Report vulnerabilities privately to **5gmeta@akkodis.com** — see [SECURITY.md](./SECURITY.md).
 
-### Sensors and Devices <a name="sd-dep"></a>
+## AKKODIS demonstrator <a name="akkodis-demo"></a>
 
-For more details on the deployment of the MEC Platform see: [README](https://github.com/Akkodis/sensors-and-devices/blob/main/README.md)
+A hosted demonstrator is available. Access is currently controlled by **IP whitelisting**: a user must be registered by providing their public IP.
 
-## AKKODIS 5GMETA Platform Demonstrator <a name="akkodis-demo"></a>
+**API server**
 
-The testing of the 5GMETA project is detailed in this [README](./docs/testing/README.md)
+- Cloud Platform Swagger UI: <https://cloudplatform.francecentral.cloudapp.azure.com/api/v1/ui/>
 
-The 5GMETA Demonstrator is accessible using the following URLs. To access this demonstrator, a user must be registered by providing its public IP. The access control is currently based on IP whitelisting. 
+**5GMETA Kafka**
 
-**API server:**
+- Brokers (bootstrap): `cloudplatform.francecentral.cloudapp.azure.com:31090`, `:31091`, `:31092`
+- Schema Registry: <https://cloudplatform.francecentral.cloudapp.azure.com/registry/>
+- ksqlDB: <https://cloudplatform.francecentral.cloudapp.azure.com/ksql/>
+- Kafka UI: <https://cloudplatform.francecentral.cloudapp.azure.com/kafka-ui/>
 
-- Swagger UI of the Cloud Platform API server: [https://cloudplatform.francecentral.cloudapp.azure.com/api/v1/ui/](https://cloudplatform.francecentral.cloudapp.azure.com/api/v1/ui/)
+**Other services**
 
-**5GMETA Kafka:**
+- Keycloak: <https://cloudplatform.francecentral.cloudapp.azure.com/identity/admin/>
+- Grafana: <https://cloudplatform.francecentral.cloudapp.azure.com/grafana/>
+- Dashboard: <https://cloudplatform.francecentral.cloudapp.azure.com/>
 
-- Brokers (Bootstrap): cloudplatform.francecentral.cloudapp.azure.com:31090, cloudplatform.francecentral.cloudapp.azure.com:31091, cloudplatform.francecentral.cloudapp.azure.com:31092
-- Registry: [https://cloudplatform.francecentral.cloudapp.azure.com/registry/](https://cloudplatform.francecentral.cloudapp.azure.com/registry/)
-- KSQLDB: [https://cloudplatform.francecentral.cloudapp.azure.com/ksql/](https://cloudplatform.francecentral.cloudapp.azure.com/ksql/)
-- Kafka UI: [https://cloudplatform.francecentral.cloudapp.azure.com/kafka-ui/](https://cloudplatform.francecentral.cloudapp.azure.com/kafka-ui/)
+**MEC Platform**
 
-**Other services:**
+- ETSI OSM UI: <https://akkodismec.francecentral.cloudapp.azure.com>
+- MEC Grafana: <https://akkodismec.francecentral.cloudapp.azure.com/grafana/>
+- MEC API Swagger UI: <https://akkodismec.francecentral.cloudapp.azure.com/api/v1/ui/>
 
-- Keycloak:  [https://cloudplatform.francecentral.cloudapp.azure.com/identity/admin/](https://cloudplatform.francecentral.cloudapp.azure.com/identity/)
-- Grafana:   [https://cloudplatform.francecentral.cloudapp.azure.com/grafana/](https://cloudplatform.francecentral.cloudapp.azure.com/grafana/)
-- Dashboard: [https://cloudplatform.francecentral.cloudapp.azure.com/](https://cloudplatform.francecentral.cloudapp.azure.com)
+## Governance and contributing <a name="governance"></a>
 
-### Access to the MEC Platform  <a name="mec-test">
+Contributions are welcome. Please read:
 
-After a successful deployment, the instance of the MEC Platform is accessible using the following URLs. The different services can be accessed in the next ports:
-
-- ETSI OSM UI [https://akkodismec.francecentral.cloudapp.azure.com](https://akkodismec.francecentral.cloudapp.azure.com)
-- Grafana UI of the MEC Platform  [https://akkodismec.francecentral.cloudapp.azure.com/grafana/](https://akkodismec.francecentral.cloudapp.azure.com)
-- Swagger UI of the MEC Platform  API server [https://akkodismec.francecentral.cloudapp.azure.com/api/v1/ui/](https://akkodismec.francecentral.cloudapp.azure.com/api/v1/ui/)
+- [Contributing guide](./CONTRIBUTING.md)
+- [Code of Conduct](./CODE_OF_CONDUCT)
+- [Security policy](./SECURITY.md)
+- [Changelog](./CHANGELOG/README.md)
 
 ## Credits <a name="credits"></a>
 
 The work presented in this repository was a collaborative effort by several teams and the following contributors:
-- Angel Martin,
-- Arslane HAMZA-CHERIF,
+
+- Angel Martin
+- Arslane HAMZA-CHERIF
 - [Djibrilla Amadou Kountche](https://github.com/dakountche)
-- Federico Princiotto,
-- Felipe Mogollon,
-- Francesco Aglieco,
+- Federico Princiotto
+- Felipe Mogollon
+- Francesco Aglieco
 - Juan Diego Ortega
-- Kamel Khenessi,
-- Khaled Chik,
-- Laeticia Calice,
-- Mandimby Ranaivo R. ,
-- Martin Jombe Moukouri,
-- Mikel Seron,
-- Mohamed Tarhouni,
-- Pierre Merdrignac,
-- Quentin Wephre,
-- Ricardo Benedetti,
-- Theo Dupont,
-- Wisal Mechi,
+- Kamel Khenessi
+- Khaled Chik
+- Laeticia Calice
+- Mandimby Ranaivo R.
+- Martin Jombe Moukouri
+- Mikel Seron
+- Mohamed Tarhouni
+- Pierre Merdrignac
+- Quentin Wephre
+- Ricardo Benedetti
+- Theo Dupont
+- Wisal Mechi
 
-### :raising_hand: Contributing to the platform
+## License <a name="license"></a>
 
-Contributions are welcome :blush: See [how to contribute](./CONTRIBUTING.md).
+Licensed under the **European Union Public Licence v. 1.2 (EUPL-1.2)** — see [LICENSE](./LICENSE).
 
+## Cite this work <a name="cite-this-work"></a>
 
-## Conclusion and Roadmap <a name="conclusions"></a>
+Papers published during the project:
 
-This document describes several aspects of 5GMETA Platform including its architecture and deployment in development environments.
-The reader is invited to visit the following website for more details about the H2020 5GMETA project: https://cordis.europa.eu/project/id/957360
+1. Apruzzese, Michela, et al. *Connecting Data Providers with Data Consumers: the 5GMETA Data Monetisation Framework.* 2023 IEEE 47th Annual Computers, Software, and Applications Conference (COMPSAC). IEEE, 2023.
+2. Mogollón, Felipe, et al. *Benchmarking 5G MEC and Cloud infrastructures for planning IoT messaging of CCAM data.* 2023 IEEE 26th International Conference on Intelligent Transportation Systems (ITSC). IEEE, 2023.
+3. Kountche, Djibrilla Amadou, et al. *Monetization of and Access to in-Vehicle data and resources: the 5GMETA approach.* arXiv preprint arXiv:2208.11335 (2022).
+4. Canova, Clara, et al. *Driving Safety & Awareness Cooperative Business Model exploiting the 5GMETA platform.* 2022 IEEE Future Networks World Forum (FNWF). IEEE, 2022.
 
+Project background: <https://cordis.europa.eu/project/id/957360>
 
-## Papers published during the project <a name="citethiswork"></a>
+## Where to go from here <a name="where-to-go-from-here"></a>
 
-1. Apruzzese, Michela, et al. Connecting Data Providers with Data Consumers: the 5GMETA Data Monetisation Framework. 2023 IEEE 47th Annual Computers, Software, and Applications Conference (COMPSAC). IEEE, 2023.
-2. Mogollón, Felipe, et al. "Benchmarking 5G MEC and Cloud infrastructures for planning IoT messaging of CCAM data." 2023 IEEE 26th International Conference on Intelligent Transportation Systems (ITSC). IEEE, 2023.
-3. Kountche, Djibrilla Amadou, et al. "Monetization of and Access to in-Vehicle data and resources: the 5GMETA approach." arXiv preprint arXiv:2208.11335 (2022).
-4. Canova, Clara, et al. "Driving Safety & Awareness Cooperative Business Model exploiting the 5GMETA platform." 2022 IEEE Future Networks World Forum (FNWF). IEEE, 2022.
+- [Fundamental concepts](./docs/concepts/README.md)
+- [Platform monitoring / metering](./docs/metering/README.md)
+- [Tutorials](./docs/tutorials/README.md)
+- [Third parties](./third-parties/README.md)
+- [Datasets and tiles](./datasets/README.md)
+- [Testing the platform](./docs/testing/README.md)
