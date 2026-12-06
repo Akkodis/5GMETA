@@ -1,17 +1,21 @@
 #!/usr/bin/python3
 # coding=utf-8
 
+import os
+
 from py5gmeta.common.platform import FiveGMetaPlatform
-platform_url = "https://cloudplatform.francecentral.cloudapp.azure.com"
-bootstrap_port = "31081"
-registry_port = "443"
-username =  ""
-password = ""
-amqp_user = ""
-amqp_password = ""
-realm_name =  ""
-client_id = ""
-client_secret = ""
+
+# Credentials come from the environment; never hardcode them here.
+platform_url = os.environ.get("PY5GMETA_PLATFORM_URL", "https://cloudplatform.francecentral.cloudapp.azure.com")
+bootstrap_port = os.environ.get("PY5GMETA_BOOTSTRAP_PORT", "31081")
+registry_port = os.environ.get("PY5GMETA_REGISTRY_PORT", "443")
+username = os.environ.get("PY5GMETA_USERNAME", "")
+password = os.environ.get("PY5GMETA_PASSWORD", "")
+amqp_user = os.environ.get("PY5GMETA_AMQP_USER", "")
+amqp_password = os.environ.get("PY5GMETA_AMQP_PASSWORD", "")
+realm_name = os.environ.get("PY5GMETA_REALM", "5gmeta")
+client_id = os.environ.get("PY5GMETA_CLIENT_ID", "5gmeta_login")
+client_secret = os.environ.get("PY5GMETA_CLIENT_SECRET", "")
 
 
 if __name__ == "__main__":

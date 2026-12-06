@@ -3,9 +3,11 @@ import base64
 import json
 import os
 import unittest
+import envconfig
 from py5gmeta.activemq import amqp
 from py5gmeta.common import message, address, geotile
 
+@envconfig.requires_amqp_credentials
 class AMQPTestCase(unittest.TestCase):
 
     def setUp(self):
@@ -15,16 +17,16 @@ class AMQPTestCase(unittest.TestCase):
         self.latitude = 43.295778
         self.longitude = -1.980823
         self.device_coord = "%s, %s" % (self.latitude, self.longitude)  # Lat, Lon
-        self.server_url = "https://cloudplatform.francecentral.cloudapp.azure.com/"
+        self.server_url = envconfig.PLATFORM_URL + "/"
         self.sourceType = os.getenv('VIDEO_SOURCE')
         self.sourcePar = os.getenv('VIDEO_PARAM')
         self.tile = geotile.get_tile_by_position(self.latitude, self.longitude, zoom=18)
-        self.username = "5gmeta-platform"
-        ***REMOVED***
+        self.username = envconfig.AMQP_USER
+        self.password = envconfig.AMQP_PASSWORD
         # Get Message Broker access
         self.service_name = "message-broker"
         self.auth_headers = ""
-        self.message_broker_host = "akkodismec.francecentral.cloudapp.azure.com"
+        self.message_broker_host = envconfig.MEC_HOST
         self.message_broker_port = "30672"
         self.registration_host = ""
         self.registration_port = ""
@@ -66,7 +68,8 @@ class AMQPTestCase(unittest.TestCase):
 
 
     def test_get_amqp_url(self):
-        self.assertEqual(address.get_amqp_broker_url(self.message_broker_host, self.message_broker_port, self.username, self.password), "***REMOVED***akkodismec.francecentral.cloudapp.azure.com:30672")
+        expected_url = "amqp://{}:{}@{}:{}".format(self.username, self.password, self.message_broker_host, self.message_broker_port)
+        self.assertEqual(address.get_amqp_broker_url(self.message_broker_host, self.message_broker_port, self.username, self.password), expected_url)
 
     def test_send_cits_body(self):
         #self.assertRaises(Exception, AMQP(subscription=self.topics, param=self.parameters) )

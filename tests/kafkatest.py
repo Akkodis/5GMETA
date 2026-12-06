@@ -4,6 +4,7 @@ import sys
 import time
 import unittest
 import proton
+import envconfig
 from confluent_kafka import Producer
 from confluent_kafka.admin import AdminClient, NewTopic
 from py5gmeta.kafka import prosumer
@@ -18,18 +19,19 @@ def delivery_report(err, msg):
         print('Message delivered to {} [{}]'.format(msg.topic(), msg.partition()))
 
 
+@envconfig.requires_kafka_credentials
 class KafkaTestCase(unittest.TestCase):
 
     def setUp(self):
-        self.kafka_host = "cloudplatform.francecentral.cloudapp.azure.com"
+        self.kafka_host = envconfig.PLATFORM_URL.split("//")[-1]
         self.kafka_port = "31090"
         self.admin_client = AdminClient({'bootstrap.servers': self.kafka_host + ':' + self.kafka_port})
         self.tile = "031333123201"
         self.instance_type = "small"  # small
-        self.platform_address = "cloudplatform.francecentral.cloudapp.azure.com"
+        self.platform_address = self.kafka_host
         self.bootstrap_port = "31090"
-        self.platform_user = "5gmeta-platform"
-        ***REMOVED***
+        self.platform_user = envconfig.PLATFORM_USER
+        self.platform_password = envconfig.PLATFORM_PASSWORD
         self.group_id = "group10"
         self.topic = "5GMETA_1011_CITS_MEDIUM_34"
         self.new_topics = [NewTopic(topic, num_partitions=3, replication_factor=1) for topic in [self.topic]]
@@ -38,7 +40,7 @@ class KafkaTestCase(unittest.TestCase):
         self.cits_consumer = prosumer.create_consumer(self.platform_address, self.bootstrap_port, self.registry_port,
                                                  self.group_id, self.topic)
         self.consumer.subscribe([self.topic.upper()])
-        self.producer = Producer({'bootstrap.servers': 'cloudplatform.francecentral.cloudapp.azure.com:31090'})
+        self.producer = Producer({'bootstrap.servers': self.kafka_host + ':' + self.kafka_port})
 
         print("Subscibed topics: " + str(self.topic))
         print("Running...")
