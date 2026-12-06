@@ -1,5 +1,15 @@
 # The 5GMETA Platform
 
+[![License: EUPL-1.2](https://img.shields.io/badge/License-EUPL--1.2-blue.svg)](./LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](./pyproject.toml)
+[![Code style: ruff](https://img.shields.io/badge/code%20style-ruff-261230.svg)](https://github.com/astral-sh/ruff)
+[![EU H2020 — Grant 957360](https://img.shields.io/badge/EU%20H2020-Grant%20957360-003399)](https://cordis.europa.eu/project/id/957360)
+[![GitHub stars](https://img.shields.io/github/stars/Akkodis/5GMETA?logo=github)](https://github.com/Akkodis/5GMETA/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/Akkodis/5GMETA?logo=github)](https://github.com/Akkodis/5GMETA/network/members)
+[![GitHub issues](https://img.shields.io/github/issues/Akkodis/5GMETA?logo=github)](https://github.com/Akkodis/5GMETA/issues)
+[![Last commit](https://img.shields.io/github/last-commit/Akkodis/5GMETA?logo=github)](https://github.com/Akkodis/5GMETA/commits/main)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](./CONTRIBUTING.md)
+
 ![5GMETA logo.](./5GMETA_logo.png)
 
 An open, data-centric IoT messaging platform for **Connected, Cooperative and Automated Mobility (CCAM)**. 5GMETA acts as a broker between data producers (vehicles, road-side units, sensors) and data consumers (third-party applications and services), adding data management, monetization and cybersecurity functions on top of live data delivery.
@@ -181,7 +191,7 @@ git submodule update --init --recursive
 
 ### Install py5gmeta <a name="install-py5gmeta"></a>
 
-Requirements: **Python 3.11+** and `pip`. The video/GStreamer features additionally need PyGObject and GStreamer installed on the host.
+Requirements: **Python 3.10+** and `pip`. The video/GStreamer features additionally need PyGObject and GStreamer installed on the host.
 
 ```bash
 # from the repository root
@@ -190,8 +200,10 @@ python -m pip install .
 # editable install for development
 python -m pip install -e .
 
-# optional GStreamer/PyGObject extras (video features)
-python -m pip install ".[gi]"
+# optional extras
+python -m pip install ".[gi]"    # GStreamer/PyGObject (video features)
+python -m pip install ".[viz]"   # numpy/matplotlib/folium (example notebooks)
+python -m pip install ".[dev]"   # pytest, ruff, mypy (development)
 ```
 
 ### Run an example <a name="run-an-example"></a>
@@ -222,6 +234,18 @@ export PY5GMETA_USERNAME="your-user"
 export PY5GMETA_PASSWORD="your-password"
 export PY5GMETA_CLIENT_SECRET="your-client-secret"
 python -m unittest discover -s tests -p '*test.py'
+```
+
+Alternatively, with [pytest](https://docs.pytest.org/) (install the `dev` extra first). The test modules are named `*test.py`, so override pytest's default file pattern:
+
+```bash
+python -m pytest tests -o python_files='*test.py'
+```
+
+Linting uses [Ruff](https://docs.astral.sh/ruff/) (configured in `pyproject.toml`):
+
+```bash
+ruff check src tests examples
 ```
 
 Testing of the full platform deployment is described in [docs/testing/README.md](./docs/testing/README.md).
