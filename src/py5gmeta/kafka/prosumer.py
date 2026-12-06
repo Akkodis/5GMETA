@@ -1,110 +1,110 @@
-from py5gmeta.common import identity, api
+"""Kafka consumer/producer helpers (Confluent client + Avro schema registry)."""
+import io
+import json
+import logging
+import os
+import statistics
 import time
-from confluent_kafka import DeserializingConsumer
+from uuid import uuid4
+
+import proton
+from avro.io import BinaryDecoder
+from confluent_kafka import DeserializingConsumer, Producer
 from confluent_kafka.schema_registry import SchemaRegistryClient
 from confluent_kafka.schema_registry.avro import AvroDeserializer
 from confluent_kafka.serialization import StringDeserializer
-import statistics
-import proton
-from avro.io import DatumReader, BinaryDecoder
-import io
-from uuid import uuid4
+
+from py5gmeta.cli import insert_topic  # noqa: F401  (interactive helper, re-exported)
+from py5gmeta.common.helpers import delivery_report, msg_to_dict
 from py5gmeta.common.message import EventMessage
-from py5gmeta.common.helpers import msg_to_dict, delivery_report
-import sys
 
+logger = logging.getLogger(__name__)
 
-latencies = [0,0,0,0,0,0,0,0,0,0]
-#consumer = KafkaConsumer(bootstrap_servers=platform_ip + ':' + kafka_port, auto_offset_reset='earliest')
+latencies = [0] * 10
 
-def insert_topic(message):
-    topic = input(message)
-    return topic
 
 def add_latency(value):
     if len(latencies) >= 10:
-        latencies.pop(0)  # Remove the first element
+        latencies.pop(0)
     latencies.append(value)
+
 
 def consume(avro, latencies, poll, topic, function):
     avro.subscribe([topic.upper()])
-    print("Subscribed to topic: " + str(topic))
-    print("Running...")
-    while True:
-        msg = avro.poll(poll)
+    logger.info("Subscribed to topic: %s", topic)
+    try:
+        while True:
+            msg = avro.poll(poll)
+            if msg is None:
+                continue
+            if msg.error():
+                logger.error("Consumer error: %s", msg.error())
+                continue
+            mydata = msg.value()
+            # The QPID proton message sent from the S&D to the MEC
+            raw_sd = mydata["BYTES_PAYLOAD"]
+            msg_sd = proton.Message()
+            proton.Message.decode(msg_sd, raw_sd)
+            function(msg_sd, topic)
+    finally:
+        avro.close()
 
-        if msg is None:
-            #print("Empty msg: " + str(msg) );
-            print(".",  end="", flush=True)
-            continue
-        if msg.error():
-            print("Consumer error: {}".format(msg.error()))
-            continue
-        # The AVRO Message here in mydata
-        mydata = msg.value() # .decode('latin-1') #.replace("'", '"')
-
-        # The QPID proton message: this is the message sent from the S&D to the MEC
-        raw_sd = mydata['BYTES_PAYLOAD']
-        msg_sd = proton.Message()
-        proton.Message.decode(msg_sd, raw_sd)
-
-        function(msg_sd, topic)
-    avro.close()
 
 def process_with_latencies(msg_sd, gauge):
-    # The msg_sd.body contains the data of the sendor
-        latency = time.time()*1000 - msg_sd.properties['timestamp']
-        add_latency(latency)
-        gauge.set(statistics.mean(latencies))
-        print("Latency: "+ str(statistics.mean(latencies)))
+    latency = time.time() * 1000 - msg_sd.properties["timestamp"]
+    add_latency(latency)
+    mean = statistics.mean(latencies)
+    gauge.set(mean)
+    logger.debug("Latency: %s", mean)
 
-def write_message(msg_sd,  i ):
-    # The msg_sd.body contains the data of the sendor
-    print(msg_sd.body)
-    print("Size " + str(sys.getsizeof(msg_sd.body)))
-    outfile = open("../output/body_"+str(i)+".txt", 'w')
+
+def write_message(msg_sd, i, output_dir="."):
+    body = msg_sd.body
+    logger.debug("Message size: %s", len(body) if body is not None else 0)
+    path = os.path.join(output_dir, f"body_{i}.txt")
     try:
-        outfile.write(msg_sd.body)
-    except IOError as e:
-        print(e)
-        
-    outfile.close()
+        with open(path, "w") as outfile:
+            outfile.write(body)
+    except OSError as e:
+        logger.error("Could not write %s: %s", path, e)
 
 
 def decode(reader, msg_value):
     message_bytes = io.BytesIO(msg_value)
     message_bytes.seek(5)
     decoder = BinaryDecoder(message_bytes)
-    event_dict = reader.read(decoder)
-    return event_dict
+    return reader.read(decoder)
 
 
 def create_consumer(platform_address, bootstrap_port, registry_port, group_id, topic):
     """Create a Kafka consumer for the given topic."""
-    schema_registry_conf = {'url': f"http://{platform_address}:{registry_port}"}
-    schema_registry_client = SchemaRegistryClient(schema_registry_conf)
+    scheme = os.environ.get("PY5GMETA_REGISTRY_SCHEME", "http")
+    schema_registry_client = SchemaRegistryClient({"url": f"{scheme}://{platform_address}:{registry_port}"})
     avro_deserializer = AvroDeserializer(schema_registry_client=schema_registry_client)
     return DeserializingConsumer({
-        'bootstrap.servers': f"{platform_address}:{bootstrap_port}",
-        'group.id': group_id,
-        'auto.offset.reset': 'earliest',
-        'key.deserializer': StringDeserializer('utf_8'),
-        'value.deserializer': avro_deserializer
+        "bootstrap.servers": f"{platform_address}:{bootstrap_port}",
+        "group.id": group_id,
+        "auto.offset.reset": "earliest",
+        "key.deserializer": StringDeserializer("utf_8"),
+        "value.deserializer": avro_deserializer,
     })
 
 
-def create_producer():
-    pass
+def create_producer(platform_address=None, bootstrap_port=None, **config):
+    """Create a Kafka producer. Pass ``bootstrap.servers`` via address/port or config."""
+    conf = dict(config)
+    if platform_address is not None and bootstrap_port is not None:
+        conf["bootstrap.servers"] = f"{platform_address}:{bootstrap_port}"
+    return Producer(conf)
 
-def produce(producer , message, topic):
-    print("Producing EventMessage records to topic {}. ^C to exit.".format(topic))
+
+def produce(producer, message, topic):
+    logger.info("Producing EventMessage records to topic %s. ^C to exit.", topic)
     producer.poll(0.0)
     try:
-        msg_props = {"message": message}
-        msg = EventMessage(properties=msg_props)
-        producer.produce(topic=topic, key=str(uuid4()), value=msg, on_delivery=delivery_report)
+        msg = EventMessage(properties={"message": message})
+        producer.produce(topic=topic, key=str(uuid4()),
+                         value=json.dumps(msg_to_dict(msg, None)), on_delivery=delivery_report)
     except ValueError:
-        print("Invalid input, discarding record...")
-
-    print("\\nFlushing records...")
+        logger.warning("Invalid input, discarding record...")
     producer.flush()

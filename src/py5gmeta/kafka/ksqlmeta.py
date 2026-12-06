@@ -1,6 +1,6 @@
 import logging
 
-from py5gmeta.common.validation import sanitize_ksql_identifier, escape_ksql_literal
+from py5gmeta.common.validation import escape_ksql_literal, sanitize_ksql_identifier
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)

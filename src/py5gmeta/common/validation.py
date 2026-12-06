@@ -16,7 +16,7 @@ def sanitize_ksql_identifier(name):
     CREATE/DROP STREAM or connector statements.
     """
     if not isinstance(name, str) or _IDENTIFIER_RE.match(name) is None:
-        raise ValueError("Invalid ksqlDB identifier: %r" % (name,))
+        raise ValueError(f"Invalid ksqlDB identifier: {name!r}")
     return name.upper()
 
 

@@ -1,30 +1,29 @@
 [project]
 name = "py5gmeta"
-version = "0.0.1"
+version = "0.1.0"
 authors = [
   { name="Djibrilla Amadou Kountche", email="5gmeta@akkodis.com"}
 ]
 description = "A Python Library for interaction with the 5GMETA Platform"
 readme = {"file" = "README.md", "content-type" = "text/markdown"}
-requires-python = ">3.10"
+requires-python = ">=3.10"
 dependencies = [
-  "python-qpid-proton",
-  "confluent-kafka",
-  "kafka-python",
-  "numpy",
-  "requests",
-  "avro",
-  "fastavro",
-  "avro_to_python",
-  "pygeotile",
-  "matplotlib",
-  "folium",
-  "sqlalchemy",
-  "python-keycloak",
-  "prometheus-client",
-  "geopy",
-  "ksqldb",
-  "proton",
+  "python-qpid-proton>=0.38",
+  "confluent-kafka>=2.3",
+  "authlib>=1.3",
+  "httpx>=0.27",
+  "cachetools>=5.3",
+  "attrs>=23.1",
+  "avro>=1.11",
+  "fastavro>=1.9",
+  "requests>=2.31",
+  "pygeotile>=1.0",
+  "sqlalchemy>=2.0",
+  "pymysql>=1.1",
+  "python-keycloak>=3.7",
+  "prometheus-client>=0.19",
+  "geopy>=2.4",
+  "ksqldb>=1.0",
 ]
 classifiers = [
      "Programming Language :: Python :: 3",
@@ -35,14 +34,40 @@ license-files = ["LICEN[CS]E*"]
 
 [project.urls]
 Homepage = "https://github.com/Akkodis/5gmeta"
-Isssues  = "https://github.com/Akkodis/5gmeta/issues"
+Issues = "https://github.com/Akkodis/5gmeta/issues"
 
 [project.optional-dependencies]
+# GStreamer / video features (used by the sensors-and-devices examples)
 gi = [
-   "pycairo",
+  "pycairo",
   "pygobject",
+]
+# Plotting / maps used by example notebooks only
+viz = [
+  "numpy",
+  "matplotlib",
+  "folium",
+]
+dev = [
+  "pytest",
+  "ruff",
+  "mypy",
 ]
 
 [build-system]
 requires = ["hatchling >= 1.26"]
 build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/py5gmeta"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

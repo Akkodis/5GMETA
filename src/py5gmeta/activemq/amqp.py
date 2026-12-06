@@ -1,14 +1,23 @@
-from __future__ import print_function
+"""AMQP (Qpid Proton) sender/receiver helpers for the MEC message broker.
+
+``VideoReceiver`` takes the GStreamer ``appsrc`` (and an optional source-id
+filter) as constructor parameters instead of relying on caller globals.
+"""
+import logging
 from threading import Thread
-import requests
+
 from proton.handlers import MessagingHandler
 from proton.reactor import Container
-from py5gmeta.common import api
+
+from py5gmeta.common import api, http
+from py5gmeta.exceptions import ApiError
+
+logger = logging.getLogger(__name__)
 
 
 class Receiver(MessagingHandler):
     def __init__(self, url, messages_to_receive=10):
-        super(Receiver, self).__init__()
+        super().__init__()
         self.url = url
         self._messages_to_receive = messages_to_receive
         self._messages_actually_received = 0
@@ -20,8 +29,7 @@ class Receiver(MessagingHandler):
     def on_message(self, event):
         if self._stopping:
             return
-
-        print(event.message.body)
+        logger.debug("Received: %s", event.message.body)
         self._messages_actually_received += 1
         if self._messages_actually_received == self._messages_to_receive:
             event.connection.close()
@@ -32,42 +40,51 @@ class Receiver(MessagingHandler):
 
 
 class VideoReceiver(Receiver):
-    def on_message(self, event):
-        global pts
-        global duration
+    """Push received H.264 frames into a GStreamer ``appsrc``.
 
+    Args:
+        appsrc: the GStreamer appsrc element to push buffers into.
+        source_id: if set, only frames from this sourceId are forwarded.
+    """
+
+    def __init__(self, url, messages_to_receive=10, appsrc=None, source_id=None):
+        super().__init__(url, messages_to_receive)
+        self.appsrc = appsrc
+        self.source_id = source_id
+        self.pts = 0
+
+    def on_message(self, event):
         if self._stopping:
             return
+        props = event.message.properties
+        if self.source_id is not None and props.get("sourceId") != self.source_id:
+            return
+        if self.appsrc is None:
+            logger.warning("VideoReceiver has no appsrc configured; dropping frame")
+            return
 
-        print(event.message.properties['body_size'])
-        print(
-            "Received frame Content-Type: video/x-h264 of size {size}".format(size=event.message.properties['body_size']))
-        # Change this number (54) with the Id you wand to debug from logs
-        if (event.message.properties['sourceId'] == 54):
-            gst_buffer = Gst.Buffer.new_allocate(None, int(event.message.properties['body_size']), None)
-            gst_buffer.fill(0, event.message.body)
+        from gi.repository import Gst  # optional dependency, imported lazily
 
-            # set pts and duration to be able to record video, calculate fps
-            framerate = float(event.message.properties['dataSampleRate'])
-            duration = 10**9 / (int(framerate / 1.0))  # frame duration
+        body_size = int(props["body_size"])
+        logger.debug("Received video frame of size %s", body_size)
+        gst_buffer = Gst.Buffer.new_allocate(None, body_size, None)
+        gst_buffer.fill(0, event.message.body)
 
-            pts += duration  # Increase pts by duration
-            gst_buffer.pts = pts
-            gst_buffer.duration = duration
-
-            # emit <push-buffer> event with Gst.Buffer
-            appsrc.emit("push-buffer", gst_buffer)
-
+        framerate = float(props["dataSampleRate"])
+        duration = 10**9 / int(framerate / 1.0)
+        self.pts += duration
+        gst_buffer.pts = self.pts
+        gst_buffer.duration = duration
+        self.appsrc.emit("push-buffer", gst_buffer)
         self._messages_actually_received += 1
-        #event.connection.close()
-        #self._stopping = True
 
     def on_transport_error(self, event):
         raise Exception(event.transport.condition)
 
+
 class Sender(MessagingHandler):
     def __init__(self, url, messages):
-        super(Sender, self).__init__()
+        super().__init__()
         self.url = url
         self._messages = messages
         self._message_index = 0
@@ -80,8 +97,6 @@ class Sender(MessagingHandler):
     def on_sendable(self, event):
         while event.sender.credit and self._sent_count < len(self._messages):
             message = self._messages[self._message_index]
-            #print("Send to "+ self.url +": \n\t" )#+ str(message))
-            #print(str(message))
             event.sender.send(message)
             self._message_index += 1
             self._sent_count += 1
@@ -96,38 +111,31 @@ class Sender(MessagingHandler):
         raise Exception(event.transport.condition)
 
 
-# Send the JSON of the dataflow's metadata, and receive the dataflowId and the topic where to publish the messages
+def send_with_keep_alive(url, topic, body, dataflow_metadata, auth_headers):
+    """Register a dataflow and start a keep-alive for it."""
+    r = http.post(url, json=dataflow_metadata, headers=auth_headers)
+    if r.status_code != 200:
+        raise ApiError(f"Dataflow registration failed: {r.text}", r.status_code)
+    data = r.json()
+    dataflow_id = data["id"]
 
-def send_with_keep_alive(url, topic, body, dataflow_metadata, auth_headers ):
-    # Start sending keepalives
-    # Start publishing messages in the received topic
-    dataflow_id = ""
-    r = requests.post(url, json=dataflow_metadata)
-    if r.status_code == 200:
-        r = r.json()
-        dataflow_id = r['id']
-        topic = r['topic']
-        send = r['send']
-    else:
-        print(r.text)
-        exit()
     def send_keep_alive():
         api.keep_alive_dataflow(url, dataflow_metadata, dataflow_id, auth_headers)
 
     thread = Thread(target=send_keep_alive)
     thread.start()
 
-#TODO add description of content
+
 def send(url, topic, content):
-        try:
-            Container(Sender(url + ":/topic://" + topic, content)).run()
-            print("Message sent.\n")
-        except Exception as e:
-            print(e)
+    try:
+        Container(Sender(url + ":/topic://" + topic, content)).run()
+        logger.debug("Message sent.")
+    except Exception as e:
+        logger.error("Send failed: %s", e)
 
 
 def receive(amqp_server_url, topic, message_to_receive):
     try:
-        Container(Receiver(amqp_server_url+ ":/topic://" + topic, message_to_receive)).run()
+        Container(Receiver(amqp_server_url + ":/topic://" + topic, message_to_receive)).run()
     except KeyboardInterrupt:
         pass
